@@ -26,7 +26,7 @@
     {"field": "curator", "type": "name", "description": "Поле «Лид» — фамилия и имя"}
   ],
   "task_links": [
-    {"field": "link_type", "type": "not_empty", "description": "Тип ссылки не пустой"},
+    {"field": "link_type", "type": "not_empty", "enabled": false, "description": "Тип ссылки не пустой"},
     {"field": "link_url", "type": "regex", "pattern": "^https?://", "description": "URL ссылки начинается с http(s)://"},
     {"field": "link_type", "type": "link_type_count", "types": ["methodology", "report", "artifacts"], "count": 2, "description": "У каждой задачи по 2 ссылки каждого типа: methodology, report, artifacts"}
   ],

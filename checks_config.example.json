@@ -7,7 +7,8 @@
     {"field": "start_actual_date", "type": "gost_dates_match", "description": "Начало/конец тестирования ГОСТа совпадают с датами итераций"},
     {"field": "type_of_test", "type": "count_max", "max": 6, "description": "ГОСТ отчетов по каждому типу НиО/НТ не более 6"},
     {"field": "rs", "type": "or_min", "fields": ["rs", "ak"], "min": 0, "description": "Разработанных или актуализированных скриптов больше 0"},
-    {"field": "kg", "type": "range", "min": 1, "description": "Количество разработанных генераторов больше 0"}
+    {"field": "kg", "type": "range", "min": 1, "description": "Количество разработанных генераторов больше 0"},
+    {"field": "editor", "type": "not_empty", "enabled": false, "description": "Пример отключённого правила — не выполняется"}
   ],
   "iterations": [
     {"field": "test_count", "type": "has_tests", "description": "У итерации есть 1 и более тестов"},
@@ -30,7 +31,10 @@
     {"field": "link_url", "type": "regex", "pattern": "^https?://", "description": "URL ссылки начинается с http(s)://"},
     {"field": "link_type", "type": "link_type_count", "types": ["methodology", "report", "artifacts"], "count": 2, "description": "У каждой задачи по 2 ссылки каждого типа: methodology, report, artifacts"}
   ],
-  "projects": [
-    {"field": "all", "type": "all_not_empty", "description": "Все поля проекта заполнены"}
-  ]
+  "projects": {
+    "enabled": false,
+    "rules": [
+      {"field": "all", "type": "all_not_empty", "description": "Все поля проекта заполнены"}
+    ]
+  }
 }

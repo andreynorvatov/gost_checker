@@ -19,6 +19,11 @@ checks.csv (utf-8-sig) с результатами каждой проверки
                     из итераций (iteration_id/gost_id существуют в данных)
 
 Пустое значение поля = нарушение (fail) для всех типов.
+
+Отключение проверок:
+  - правило:  {"type": "...", "enabled": false} — пропускается;
+  - сущность: {"enabled": false, "rules": [...]} — все правила сущности
+    пропускаются (сущность может быть и просто списком правил).
 """
 
 import csv
@@ -584,6 +589,11 @@ def run(run_dir: str) -> str | None:
     """Запускает проверки для папки запуска. Пишет checks.csv.
 
     Возвращает путь к checks.csv или None, если проверки не выполнялись.
+
+    Отключение проверок через конфиг:
+      - правило:  {"type": "...", "enabled": false} — пропускается;
+      - сущность: {"enabled": false, "rules": [...]} — все правила сущности
+        пропускаются (сущность может быть и просто списком правил).
     """
     config = _load_config()
     if config is None:
@@ -591,10 +601,20 @@ def run(run_dir: str) -> str | None:
 
     results: list[dict] = []
 
-    for entity, rules in config.items():
+    for entity, entity_config in config.items():
         if entity not in ENTITY_ID_FIELDS:
             logger.warning("Неизвестная сущность в конфиге: %s — пропущена", entity)
             continue
+
+        # Сущность может быть списком правил или dict {enabled, rules}
+        if isinstance(entity_config, dict):
+            if entity_config.get("enabled", True) is False:
+                logger.info("Сущность %s отключена в конфиге — пропущена", entity)
+                continue
+            rules = entity_config.get("rules", [])
+        else:
+            rules = entity_config
+
         if not isinstance(rules, list) or not rules:
             continue
 
@@ -632,6 +652,12 @@ def run(run_dir: str) -> str | None:
             }
 
         for rule in rules:
+            if rule.get("enabled", True) is False:
+                logger.info(
+                    "Правило %s/%s отключено в конфиге — пропущено",
+                    entity, rule.get("type", ""),
+                )
+                continue
             if rule.get("type") == "count_max":
                 results.extend(_add_desc(_check_count_max(entity, rows, rule), rule))
                 continue
